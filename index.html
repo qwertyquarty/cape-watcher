@@ -889,7 +889,11 @@
       if (min + span > hi) min = hi - span;
       // A window that reaches both ends is the full range, so keep it in the
       // canonical null form (reset/pan buttons then disable themselves).
-      if (min <= lo + 1 && min + span >= hi - 1) { viewMin = viewMax = null; }
+      // But only normalize if we weren't already at the full range - otherwise
+      // a tiny pan from the full range would just snap back.
+      const wasFull = viewMin === null;
+      const nowFull = min <= lo + 1 && min + span >= hi - 1;
+      if (nowFull && !wasFull) { viewMin = viewMax = null; }
       else { viewMin = min; viewMax = min + span; }
       applyView();
       // Persist the window (except while a live drag is still in progress).
@@ -989,10 +993,10 @@
           const t = w0 ? (anchor - a) / w0 : 0.5;
           setView(anchor - t * w1, anchor + (1 - t) * w1);
         } else {
-          // pan
+          // pan: scroll down/forward = newer data (right)
           e.preventDefault();
-          const step = w0 * 0.05; // 5% of visible width per notch
-          setView(a - e.deltaY * step, b - e.deltaY * step);
+          const step = w0 * 0.15; // 15% of visible width per notch
+          setView(a + step, b + step);
         }
       }, { passive: false });
 
