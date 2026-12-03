@@ -93,6 +93,9 @@
       color: var(--muted);
       letter-spacing: .1em;
       margin-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .stat-cell:nth-child(1) .stat-val { color: var(--accent2); }
@@ -248,6 +251,11 @@
       max-height: 480px;
     }
 
+    /* horizontal drags pan the chart, vertical drags still scroll the page */
+    #main-chart {
+      touch-action: pan-y;
+    }
+
     /* chart + legend split */
     .chart-layout {
       display: grid;
@@ -354,6 +362,7 @@
       font-size: .6rem;
       text-align: left;
       cursor: pointer;
+      user-select: none;
     }
 
     .legend-row:last-child {
@@ -396,11 +405,32 @@
       opacity: .32;
     }
 
-    .legend-row .row-mark {
+    .legend-row .row-toggle {
       flex: 0 0 auto;
-      width: 8px;
-      color: var(--accent);
-      font-size: .55rem;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      border-radius: 2px;
+      color: transparent;
+      font-family: var(--font);
+      font-size: .5rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+
+    .legend-row .row-toggle[aria-pressed="true"] {
+      color: var(--card);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .legend-row .row-toggle:hover {
+      border-color: var(--accent);
     }
 
     .legend-empty {
@@ -497,6 +527,10 @@
     }
 
     @media (max-width: 600px) {
+      .page {
+        padding: 20px 12px 16px;
+        gap: 12px;
+      }
       .stats-row {
         flex-wrap: wrap;
       }
@@ -518,12 +552,48 @@
       }
       .controls {
         gap: 10px;
+        padding: 10px;
+      }
+      .stat-val {
+        font-size: .72rem;
+      }
+      .chart-wrap {
+        padding: 12px;
+      }
+      /* keyboard hints make no sense on touch */
+      .chart-hint {
+        display: none;
       }
       .chart-layout {
         grid-template-columns: minmax(0, 1fr);
       }
+      .legend-panel {
+        gap: 6px;
+      }
       .legend-list {
-        max-height: 190px;
+        max-height: 240px;
+      }
+      /* comfortable tap targets; the whole row still solos */
+      .legend-row {
+        font-size: .68rem;
+        padding: 8px 10px;
+        gap: 9px;
+      }
+      .legend-row .row-toggle {
+        width: 28px;
+        height: 28px;
+        font-size: .62rem;
+      }
+      .radio-opt,
+      .view-group button,
+      .y-toggle {
+        padding: 8px 12px;
+        font-size: .68rem;
+      }
+      #legend-search,
+      #legend-reset {
+        font-size: .72rem;
+        padding: 8px 9px;
       }
     }
   </style>
@@ -577,7 +647,7 @@
           </div>
           <div class="legend-meta" id="legend-meta">–</div>
           <div class="legend-list" id="legend-list"></div>
-          <div class="legend-hint">click to solo · ⌘/ctrl+click to add or remove</div>
+          <div class="legend-hint">tap a cape to solo it · tap the box to hide it</div>
         </div>
       </div>
     </div>
@@ -945,9 +1015,12 @@
         options: {
           responsive: true,
           maintainAspectRatio: true,
-          aspectRatio: 1.6,
+          // taller-than-wide on phones: a 1.6 box is ~200px tall there
+          aspectRatio: window.innerWidth < 600 ? 1.05 : 1.6,
           animation: { duration: 400 },
-          interaction: { mode: 'index', intersect: false },
+          // index mode lists every cape at the hovered time, which is 46 rows on
+          // a phone; nearest is the only readable tooltip on touch.
+          interaction: { mode: window.innerWidth < 600 ? 'nearest' : 'index', intersect: false },
           scales: {
             x: {
               type: 'time',
@@ -1001,16 +1074,19 @@
     // null means "no explicit selection, show everything that matches the filter".
     function setSelection(next) {
       selection = next && next.size ? next : null;
+      // "everything" is the same view as no selection, so normalise it back to
+      // null - otherwise hiding then re-showing one cape leaves a 44-id URL.
+      if (selection && selection.size >= Object.keys(data.series).length) selection = null;
       writeHash();
       renderLegend();
       render();
     }
 
     // click: solo this cape, or if it is already the only one selected, show all.
-    // cmd/ctrl+click: add or remove one cape, for comparing a few.
+    // the row's box: hide or show this one cape, starting from "all shown".
     function toggleCape(id, additive) {
       if (additive) {
-        const next = new Set(selection || []);
+        const next = new Set(selection || rankedIds());
         if (next.has(id)) next.delete(id); else next.add(id);
         setSelection(next);
         return;
@@ -1060,14 +1136,34 @@
 
       for (const id of matches) {
         const last = lastShare(id);
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'legend-row' + (visible.has(id) ? '' : ' dim');
-        row.title = `click to solo ${nameOf(id)} · ⌘/ctrl+click to add or remove`;
+        const shown = visible.has(id);
+        const row = document.createElement('div');
+        row.className = 'legend-row' + (shown ? '' : ' dim');
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.title = `solo ${nameOf(id)}`;
+        row.addEventListener('click', () => toggleCape(id, false));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCape(id, false);
+          }
+        });
 
-        const mark = document.createElement('span');
-        mark.className = 'row-mark';
-        mark.textContent = visible.has(id) && (selection ? '•' : '');
+        // The box is the exclude control: it works without a modifier key, so
+        // it is the only way to hide one cape on a touch screen.
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.className = 'row-toggle';
+        box.setAttribute('aria-pressed', String(shown));
+        box.setAttribute('aria-label', `${shown ? 'Hide' : 'Show'} ${nameOf(id)}`);
+        box.title = `${shown ? 'Hide' : 'Show'} ${nameOf(id)}`;
+        box.textContent = shown ? '✓' : '';
+        box.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleCape(id, true);
+        });
+
         const swatch = document.createElement('span');
         swatch.className = 'swatch';
         swatch.style.background = colorOf(id);
@@ -1078,8 +1174,7 @@
         val.className = 'row-val';
         val.textContent = last ? fmtPct(last[idx()]) : '–';
 
-        row.append(mark, swatch, label, val);
-        row.addEventListener('click', (e) => toggleCape(id, e.metaKey || e.ctrlKey));
+        row.append(box, swatch, label, val);
         list.appendChild(row);
       }
 
