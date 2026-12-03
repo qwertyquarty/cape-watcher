@@ -617,8 +617,10 @@
       </div>
       <span class="controls-label">View</span>
       <div class="view-group">
+        <button type="button" id="view-first" title="Jump to the beginning">&laquo;</button>
         <button type="button" id="view-older" title="Move left (older data)">&#9664;</button>
         <button type="button" id="view-newer" title="Move right (newer data)">&#9654;</button>
+        <button type="button" id="view-last" title="Jump to the end">&raquo;</button>
         <button type="button" id="view-zoom-out" title="Zoom out horizontally">&minus;</button>
         <button type="button" id="view-zoom-in" title="Zoom in horizontally">+</button>
         <button type="button" id="view-reset" title="Show the whole history">&#10227;</button>
@@ -916,14 +918,29 @@
     function updateViewButtons() {
       const [lo, hi] = fullXBounds();
       const [a, b] = viewWindow();
+      document.getElementById('view-first').disabled = viewMin === null || a <= lo + 1;
       document.getElementById('view-older').disabled = a <= lo + 1;
       document.getElementById('view-newer').disabled = b >= hi - 1;
+      document.getElementById('view-last').disabled = b >= hi - 1;
       document.getElementById('view-zoom-in').disabled = b - a <= MIN_SPAN + 1;
       document.getElementById('view-zoom-out').disabled = b - a >= hi - lo - 1;
       document.getElementById('view-reset').disabled = viewMin === null;
     }
 
     function initViewControls() {
+      document.getElementById('view-first').addEventListener('click', () => {
+        viewMin = viewMax = null;
+        applyView();
+        saveCfg();
+      });
+      document.getElementById('view-last').addEventListener('click', () => {
+        const [lo, hi] = fullXBounds();
+        const w = hi - lo;
+        viewMin = hi - w * 0.05; // last 5%
+        viewMax = hi;
+        applyView();
+        saveCfg();
+      });
       document.getElementById('view-older').addEventListener('click', () => panView(-1));
       document.getElementById('view-newer').addEventListener('click', () => panView(1));
       document.getElementById('view-zoom-in').addEventListener('click', () => zoomView(1.4));
