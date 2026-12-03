@@ -636,7 +636,7 @@
     <div class="chart-wrap staggered-item">
       <div class="chart-title">
         <span class="kw">chart</span> — <span id="chart-subtitle">every cape, one line each</span>
-        <span class="chart-hint">drag to pan &middot; shift+wheel to zoom &middot; &#10227; resets</span>
+        <span class="chart-hint">wheel to pan &middot; shift+wheel to zoom &middot; drag to pan &middot; &#10227; resets</span>
       </div>
       <div class="chart-layout">
         <div class="chart-canvas-wrap">
@@ -975,17 +975,25 @@
       canvas.addEventListener('pointerup', stopDrag);
       canvas.addEventListener('pointercancel', stopDrag);
 
-      // Shift+wheel zooms around the cursor; a plain wheel still scrolls the page.
+      // plain wheel pans horizontally; shift+wheel zooms around the cursor.
       canvas.addEventListener('wheel', (e) => {
-        if (!e.shiftKey || !mainChart) return;
-        e.preventDefault();
+        if (!mainChart) return;
         const [a, b] = viewWindow();
         const w0 = b - a;
         const rect = canvas.getBoundingClientRect();
         const anchor = mainChart.scales.x.getValueForPixel(e.clientX - rect.left);
-        const w1 = w0 * (e.deltaY > 0 ? 1.3 : 1 / 1.3);
-        const t = w0 ? (anchor - a) / w0 : 0.5;
-        setView(anchor - t * w1, anchor + (1 - t) * w1);
+        if (e.shiftKey) {
+          // zoom
+          e.preventDefault();
+          const w1 = w0 * (e.deltaY > 0 ? 1.3 : 1 / 1.3);
+          const t = w0 ? (anchor - a) / w0 : 0.5;
+          setView(anchor - t * w1, anchor + (1 - t) * w1);
+        } else {
+          // pan
+          e.preventDefault();
+          const step = w0 * 0.05; // 5% of visible width per notch
+          setView(a - e.deltaY * step, b - e.deltaY * step);
+        }
       }, { passive: false });
 
       updateViewButtons();
