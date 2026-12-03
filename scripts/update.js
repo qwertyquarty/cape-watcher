@@ -13,11 +13,21 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // of one per run, and keeps the row meaningful rather than duplicating a value.
 const TOTALS_MIN_INTERVAL_S = 30 * 60
 
+// Some capes have more than one texture hash upstream and Crafter tracks each
+// hash as its own cape row. Fold the extra ids into the canonical cape so the
+// chart shows one line. Their wearers are already counted in the parent's
+// collection-bitmap union, so adding the counts would double-count players who
+// own both textures.
+// shortcut: id-based alias, upgrade to a hash map if more alt textures appear.
+const CAPE_ALIASES = { 48: 21 }
+
 function loadCapes() {
   if (!fs.existsSync(CAPES_PATH)) throw new Error('capes.json missing')
   const capes = JSON.parse(fs.readFileSync(CAPES_PATH, 'utf8'))
   if (!Array.isArray(capes)) throw new Error('capes.json is not an array')
-  return capes.map((c) => ({
+  return capes
+    .filter((c) => !(Number(c.id) in CAPE_ALIASES))
+    .map((c) => ({
     id: Number(c.id),
     // Keep the real name, including null. Substituting `#44` here would bake a
     // placeholder into history.names and the chart would be stuck on it even
@@ -51,6 +61,12 @@ function main() {
   const capes = loadCapes()
   const history = loadHistory()
   const now = Math.floor(Date.now() / 1000)
+
+  // Drop alias entries a run may have written before the alias existed.
+  for (const id of Object.keys(CAPE_ALIASES)) {
+    delete history.series[id]
+    delete history.names[id]
+  }
 
   // Per-cape points stay change-only: 44 capes x 24 runs/day would otherwise
   // bloat history.json by ~1k rows a day for no extra information.
