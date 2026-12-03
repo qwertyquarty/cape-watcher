@@ -1035,9 +1035,9 @@
           // taller-than-wide on phones: a 1.6 box is ~200px tall there
           aspectRatio: window.innerWidth < 600 ? 1.05 : 1.6,
           animation: { duration: 400 },
-          // index mode lists every cape at the hovered time, which is 46 rows on
-          // a phone; nearest is the only readable tooltip on touch.
-          interaction: { mode: window.innerWidth < 600 ? 'nearest' : 'index', intersect: false },
+          // nearest shows only the single line closest to the cursor; index mode
+          // listed all 46 capes at the hovered time, which was unreadable.
+          interaction: { mode: 'nearest', intersect: false },
           scales: {
             x: {
               type: 'time',
