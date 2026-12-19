@@ -31,7 +31,7 @@
     "hash": "7c418dfbd37412a55e9f1425c9807a591ad10cf71b1edb576a587be9114c277f",
     "url": "https://textures.minecraft.net/texture/7c418dfbd37412a55e9f1425c9807a591ad10cf71b1edb576a587be9114c277f",
     "current_wearers": 34700,
-    "total_wearers": 60324,
+    "total_wearers": 60325,
     "colors": [
       "F8C9AD",
       "F8B0EA",
@@ -43,8 +43,8 @@
     "name": "Common",
     "hash": "5ec930cdd2629c8771655c60eebeb867b4b6559b0e6d3bc71c40c96347fa03f0",
     "url": "https://textures.minecraft.net/texture/5ec930cdd2629c8771655c60eebeb867b4b6559b0e6d3bc71c40c96347fa03f0",
-    "current_wearers": 23792,
-    "total_wearers": 44677,
+    "current_wearers": 23793,
+    "total_wearers": 44678,
     "colors": [
       "583923",
       "4A2D19",
@@ -82,7 +82,7 @@
     "name": "Menace",
     "hash": "dbc21e222528e30dc88445314f7be6ff12d3aeebc3c192054fba7e3b3f8c77b1",
     "url": "https://textures.minecraft.net/texture/dbc21e222528e30dc88445314f7be6ff12d3aeebc3c192054fba7e3b3f8c77b1",
-    "current_wearers": 10786,
+    "current_wearers": 10784,
     "total_wearers": 21654,
     "colors": [
       "231824",
@@ -108,7 +108,7 @@
     "name": "Purple Heart",
     "hash": "cb40a92e32b57fd732a00fc325e7afb00a7ca74936ad50d8e860152e482cfbde",
     "url": "https://textures.minecraft.net/texture/cb40a92e32b57fd732a00fc325e7afb00a7ca74936ad50d8e860152e482cfbde",
-    "current_wearers": 9409,
+    "current_wearers": 9408,
     "total_wearers": 16665,
     "colors": [
       "F0F0FF",
@@ -121,7 +121,7 @@
     "name": "Copper",
     "hash": "5e6f3193e74cd16cdd6637d9bae5484e3a37ff2a14c2d157c659a07810b1bdca",
     "url": "https://textures.minecraft.net/texture/5e6f3193e74cd16cdd6637d9bae5484e3a37ff2a14c2d157c659a07810b1bdca",
-    "current_wearers": 6849,
+    "current_wearers": 6848,
     "total_wearers": 16000,
     "colors": [
       "C26B4C",
@@ -147,7 +147,7 @@
     "name": "Hero",
     "hash": "bb384a1079b9a6f2811520c7991b6e8150d02e5a96457e44509e30822f72f38e",
     "url": "https://textures.minecraft.net/texture/bb384a1079b9a6f2811520c7991b6e8150d02e5a96457e44509e30822f72f38e",
-    "current_wearers": 6895,
+    "current_wearers": 6896,
     "total_wearers": 15730,
     "colors": [
       "A30000",
@@ -160,8 +160,8 @@
     "name": "Snow Golem",
     "hash": "8ceca07cadf7ab8ece2cb9506f440ea3c69c28f6e0aec1c01b7c0e995ab40295",
     "url": "https://textures.minecraft.net/texture/8ceca07cadf7ab8ece2cb9506f440ea3c69c28f6e0aec1c01b7c0e995ab40295",
-    "current_wearers": 11663,
-    "total_wearers": 15035,
+    "current_wearers": 11665,
+    "total_wearers": 15036,
     "colors": [
       "E2F7F4",
       "CEEEEA",
@@ -186,7 +186,7 @@
     "name": "Follower's",
     "hash": "569b7f2a1d00d26f30efe3f9ab9ac817b1e6d35f4f3cfb0324ef2d328223d350",
     "url": "https://textures.minecraft.net/texture/569b7f2a1d00d26f30efe3f9ab9ac817b1e6d35f4f3cfb0324ef2d328223d350",
-    "current_wearers": 7116,
+    "current_wearers": 7115,
     "total_wearers": 12208,
     "colors": [
       "242321",
